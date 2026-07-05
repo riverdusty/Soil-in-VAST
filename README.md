@@ -6,8 +6,8 @@ the transactional object database for Pharo by ApptiveGrid.
 > ⚠️ **This is not the Pharo Soil.** It is an independent port targeting
 > **Instantiations' VAST Platform**. The code, packaging, on-disk format, and
 > several implementation details differ from upstream — see
-> [Porting changes](#porting-changes-vast-vs-pharo). It loads via VAST chunk
-> file-in (not Tonel/Metacello) and has no Pharo/Zinc/FileSystem dependencies.
+> [Porting changes](#porting-changes-vast-vs-pharo). It loads with VAST's
+> `TonelLoader` (not Metacello) and has no Pharo/Zinc/FileSystem dependencies.
 
 Soil stores object graphs directly (no ORM, no SQL) in a simple, inspectable
 on-disk format. This port brings Soil's **core object store** to VAST.
@@ -53,16 +53,26 @@ Every source file ships a self-test; e.g. `SoilStoreTest run` and
 
 ## Installation
 
-File the sources into a single VAST application (named `Soil` in the reference
-image), **in order**:
+This is a **Tonel** project. Clone it and load with VAST's `TonelLoader`:
+
+```smalltalk
+(TonelLoader readFromPath: 'path/to/Soil-in-VAST' asPath) loadAllApplications.
+```
+
+That loads the single `Soil` application. Its prerequisites — `CLDT`,
+`CommonFileSystem`, and `CfsPaths` — are part of every standard VAST image.
+
+The port ships self-tests; after loading, evaluate e.g. `SoilStoreTest run` or
+`SoilPersistentDictionaryTest run` (each answers a report ending in `ALL PASS`).
+
+### Layout
 
 ```
-src/00-Soil-Foundation.st      CFS streams, UTF-8, length-encoded integers
-src/01-Soil-Serializer.st      serializer / materializer
-src/02-Soil-Storage.st         object ids, object/index files
-src/03-Soil-FileReference.st   CFS directory facade
-src/04-Soil-Store.st           segments, repository, records, transaction, SoilDatabase
-src/05-Soil-Multicluster.st    proxies, multi-cluster, SoilPersistentDictionary
+.project                     Tonel project descriptor (srcDirectory: 'source')
+source/.properties           tonel format marker
+source/Soil/package.st       the Soil application (name + prerequisites)
+source/Soil/*.class.st       classes
+source/Soil/*.extension.st   extensions to base classes (new soil-* selectors)
 ```
 
 ## Usage
@@ -105,8 +115,9 @@ This section documents where and why the VAST port diverges from upstream Soil.
 
 ### Packaging & naming
 
-- **Chunk file-in format** (VAST interchange), not Tonel + Metacello. The whole
-  port lives in a single VAST application.
+- **Tonel format**, loaded with VAST's `TonelLoader` (not Metacello). The whole
+  port is a single VAST application (`Soil`), with proper VAST prerequisites
+  (`CLDT`, `CommonFileSystem`, `CfsPaths`).
 - **Main class is `SoilDatabase`, not `Soil`.** In VAST the `Soil` global is the
   ENVY *application* (a class whose superclass is `Application`), so a domain
   class can't take that name. Class-side redirects on the `Soil` application
