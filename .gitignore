@@ -1,0 +1,4 @@
+*.tmp
+soil_*_test/
+soil_db_test/
+scratchpad/
